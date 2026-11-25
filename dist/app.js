@@ -7,11 +7,33 @@ const $$ = s => [...document.querySelectorAll(s)];
 const keyOf = w => `${w.issue}:${w.word}`;
 const save = () => localStorage.setItem(storageKey, JSON.stringify({known:[...state.known],review:[...state.review],seen:[...state.seen]}));
 const clean = s => (s || '').replace(/\s+/g,' ').trim();
+function structureDetail(raw){
+  let text=clean(raw)
+    .replace(/([。！？；])(?=[A-Za-z])/g,'$1 ')
+    .replace(/([a-z.!?])(?=[\u4e00-\u9fff])/g,'$1 ')
+    .replace(/([\u4e00-\u9fff])(?=[A-Z][a-z])/g,'$1 ')
+    .replace(/\s+([,.!?;:])/g,'$1')
+    .replace(/\b([A-Z])\.([A-Z])\./g,'$1·$2·');
+  const sourceMatches=[...text.matchAll(/[（(]([^()（）]*(?:20\d{2}|四级|六级|阅读|听力|写作)[^()（）]*)[）)]/g)];
+  const source=sourceMatches.length?sourceMatches.map(m=>m[1].trim()).join('；'):'';
+  text=text.replace(/[（(]([^()（）]*(?:20\d{2}|四级|六级|阅读|听力|写作)[^()（）]*)[）)]/g,' ');
+  const matches=[...text.matchAll(/[A-Z][A-Za-z0-9%,'’·\-]*(?:\s+[A-Za-z0-9%,'’·\-]+){4,}[.!?]/g)];
+  if(!matches.length)return{notes:clean(text),example:'',translation:'',source};
+  const chosen=matches.find(m=>/\b(is|are|was|were|has|have|had|will|would|can|could|may|might|do|does|did|to|of|in|on|for|with)\b/i.test(m[0]))||matches[0];
+  const start=chosen.index,end=start+chosen[0].length;
+  const example=clean(chosen[0]);
+  const after=text.slice(end);
+  const chinese=(after.match(/^[\s:：,，-]*([\u4e00-\u9fff][\u4e00-\u9fff\s，。！？；：、0-9%]*[。！？]?)/)||[])[1]||'';
+  const notes=clean((text.slice(0,start)+' '+after.replace(chinese,'')).replace(/\s+/g,' '));
+  const restore=s=>clean(s).replace(/·/g,'.');
+  return{notes:restore(notes),example:restore(example),translation:restore(chinese),source:restore(source)};
+}
 function filtered(){ let list=state.issue==='all'?words:words.filter(w=>String(w.issue)===state.issue); if(state.reviewOnly) list=list.filter(w=>state.review.has(keyOf(w))); return list; }
 function current(){const list=filtered(); if(!list.length)return null; state.index=(state.index+list.length)%list.length; return list[state.index];}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1400)}
 function initIssues(){const counts={};words.forEach(w=>counts[w.issue]=(counts[w.issue]||0)+1);$('#allCount').textContent=words.length;$('#issueButtons').innerHTML=Array.from({length:9},(_,i)=>i+1).map(i=>`<button class="issue" data-issue="${i}"><span>第 ${i} 期</span><b>${counts[i]||0}</b></button>`).join('');$$('.issue').forEach(b=>b.onclick=()=>{state.issue=b.dataset.issue;state.index=0;state.reviewOnly=false;$$('.issue').forEach(x=>x.classList.toggle('active',x===b));render()})}
-function render(){const list=filtered(),w=current();$('#rangeCount').textContent=`${list.length} 词`;$('#sessionTitle').textContent=state.reviewOnly?'待复习词':state.issue==='all'?'从一个词开始':`第 ${state.issue} 期`;$('#progressText').textContent=list.length?`${state.index+1} / ${list.length}`:'0 / 0';$('#progressBar').style.width=list.length?`${(state.index+1)/list.length*100}%`:'0';if(!w){$('#cardWord').textContent='暂无词汇';$('#cardMeaning').textContent='换一个学习范围试试';renderStats();return}state.flipped=false;$('#wordCard').classList.remove('flipped');$('#cardIssue').textContent=`第 ${w.issue} 期`;$('#cardFrequency').textContent=w.frequency?`考频 ${w.frequency}`:'';$('#cardWord').textContent=w.word;$('#cardMeaning').textContent=w.meaning||'释义待补充';$('#cardDetail').textContent=w.detail||'';renderStats();if(state.mode==='quiz')renderQuiz();if(state.mode==='list')renderList()}
+function setField(selector,value,emptyText='原资料未提供'){const el=$(selector);el.textContent=value||emptyText;el.classList.toggle('empty',!value)}
+function render(){const list=filtered(),w=current();$('#rangeCount').textContent=`${list.length} 词`;$('#sessionTitle').textContent=state.reviewOnly?'待复习词':state.issue==='all'?'从一个词开始':`第 ${state.issue} 期`;$('#progressText').textContent=list.length?`${state.index+1} / ${list.length}`:'0 / 0';$('#progressBar').style.width=list.length?`${(state.index+1)/list.length*100}%`:'0';if(!w){$('#cardWord').textContent='暂无词汇';$('#cardMeaning').textContent='换一个学习范围试试';renderStats();return}state.flipped=false;$('#wordCard').classList.remove('flipped');$('#cardIssue').textContent=`第 ${w.issue} 期`;$('#cardFrequency').textContent=w.frequency?`考频 ${w.frequency}`:'';$('#cardWord').textContent=w.word;$('#cardMeaning').textContent=w.meaning||'释义待补充';const structured=w.notes!==undefined?w:structureDetail(w.detail||'');setField('#cardNotes',structured.notes);setField('#cardExample',structured.example,'原资料未提供英文例句');setField('#cardTranslation',structured.translation,'原资料未提供例句翻译');$('#cardSource').textContent=structured.source?`来源：${structured.source}`:'';renderStats();if(state.mode==='quiz')renderQuiz();if(state.mode==='list')renderList()}
 function renderStats(){const scope=state.issue==='all'?words:words.filter(w=>String(w.issue)===state.issue);const known=scope.filter(w=>state.known.has(keyOf(w))).length,seen=scope.filter(w=>state.seen.has(keyOf(w))).length,review=scope.filter(w=>state.review.has(keyOf(w))).length,p=scope.length?Math.round(known/scope.length*100):0;$('#seenStat').textContent=seen;$('#knownStat').textContent=known;$('#reviewStat').textContent=review;$('#masteryPercent').textContent=p+'%';$('#masteryRing').style.background=`conic-gradient(var(--green) ${p*3.6}deg,#d5dfeb 0)`}
 function move(grade){const w=current();if(!w)return;const k=keyOf(w);state.seen.add(k);if(grade==='known'){state.known.add(k);state.review.delete(k);toast('已计入掌握')}else{state.review.add(k);state.known.delete(k);toast('已加入待复习')}save();state.index++;render()}
 function speak(){const w=current();if(!w||!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(w.word);u.lang='en-US';u.rate=.86;speechSynthesis.cancel();speechSynthesis.speak(u)}
