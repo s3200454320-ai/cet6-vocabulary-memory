@@ -6,6 +6,7 @@ html = (dist / "index.html").read_text(encoding="utf-8")
 css = (dist / "styles.css").read_text(encoding="utf-8")
 vocab = (dist / "vocabulary.js").read_text(encoding="utf-8")
 app = (dist / "app.js").read_text(encoding="utf-8")
+app = app.replace("const PDF_BASE='pdfs/';", "const PDF_BASE='六级英语单词/';")
 
 html = html.replace('<link rel="stylesheet" href="styles.css">', f"<style>\n{css}\n</style>")
 html = html.replace('<script src="vocabulary.js"></script>', f"<script>\n{vocab}\n</script>")

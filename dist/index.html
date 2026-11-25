@@ -4,18 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#173f74">
-  <title>九期词汇训练场</title>
+  <title>六级高频词汇记忆网站</title>
   <meta name="description" content="按九期学习四六级高频词，支持词卡、测验、错词与本地进度。">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="九期词汇训练场首页"><span class="brand-mark">6</span><span>九期词汇训练场<small>CET-6 高频词</small></span></a>
+    <a class="brand" href="#" aria-label="六级高频词汇记忆网站首页"><span class="brand-mark">6</span><span>六级高频词汇记忆网站<small>CET-6 高频词</small></span></a>
     <nav class="mode-tabs" aria-label="学习模式">
       <button class="tab active" data-mode="learn">词卡</button>
       <button class="tab" data-mode="quiz">测验</button>
       <button class="tab" data-mode="dictation">默写</button>
       <button class="tab" data-mode="list">词库</button>
+      <button class="tab" data-mode="pdf">PDF 原文</button>
     </nav>
     <button class="icon-button" id="resetBtn" title="重置本地进度" aria-label="重置本地进度">↺</button>
   </header>
@@ -54,9 +55,13 @@
             </div>
           </div>
         </button>
+        <div class="pronunciation-panel" aria-live="polite">
+          <div class="ipa-pair"><span>英 <b id="ipaUk">加载中</b></span><span>美 <b id="ipaUs">加载中</b></span></div>
+          <div class="accent-actions"><button type="button" data-accent="uk">播放英音</button><button type="button" data-accent="us">播放美音</button></div>
+        </div>
         <div class="card-tools">
-          <button class="sound-button" id="speakBtn">朗读单词</button>
-          <span>空格翻面 · ← → 切换</span>
+          <button class="sound-button" id="openPdfBtn">查看本期 PDF 原文</button>
+          <span>空格翻面 · 左右方向键切换</span>
         </div>
         <div class="grade-actions">
           <button class="again" id="againBtn"><span>还不熟</span><small>稍后再出现</small></button>
@@ -82,7 +87,7 @@
           </div>
           <p class="dictation-prompt">根据释义写出英文单词</p>
           <h2 id="dictationMeaning">中文释义</h2>
-          <button class="dictation-audio" id="dictationSpeakBtn" type="button">播放发音</button>
+          <div class="dictation-audio-pair"><button class="dictation-audio" data-dictation-accent="uk" type="button">播放英音</button><button class="dictation-audio" data-dictation-accent="us" type="button">播放美音</button></div>
           <form id="dictationForm" autocomplete="off">
             <label for="dictationInput">英文拼写</label>
             <div class="dictation-input-row">
@@ -98,6 +103,17 @@
       <section id="listView" class="view">
         <label class="search-box"><span>搜索</span><input id="searchInput" type="search" placeholder="输入单词或中文释义"></label>
         <div class="word-table" id="wordTable"></div>
+      </section>
+
+      <section id="pdfView" class="view pdf-view">
+        <div class="pdf-toolbar">
+          <div><p>资料原文</p><h2 id="pdfTitle">第 1 期</h2></div>
+          <label>选择期次<select id="pdfIssueSelect"></select></label>
+          <a id="pdfOpenLink" href="#" target="_blank" rel="noopener">在新窗口打开</a>
+        </div>
+        <object id="pdfObject" type="application/pdf" class="pdf-frame">
+          <p>当前浏览器不能内嵌 PDF，请使用“在新窗口打开”。</p>
+        </object>
       </section>
     </section>
 
