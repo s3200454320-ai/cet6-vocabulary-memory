@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173f74">
+  <title>九期词汇训练场</title>
+  <meta name="description" content="按九期学习四六级高频词，支持词卡、测验、错词与本地进度。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="九期词汇训练场首页"><span class="brand-mark">6</span><span>九期词汇训练场<small>CET-6 高频词</small></span></a>
+    <nav class="mode-tabs" aria-label="学习模式">
+      <button class="tab active" data-mode="learn">词卡</button>
+      <button class="tab" data-mode="quiz">测验</button>
+      <button class="tab" data-mode="list">词库</button>
+    </nav>
+    <button class="icon-button" id="resetBtn" title="重置本地进度" aria-label="重置本地进度">↺</button>
+  </header>
+
+  <main class="workspace">
+    <aside class="issue-rail" aria-label="期次选择">
+      <div class="rail-heading"><span>学习范围</span><strong id="rangeCount">载入中</strong></div>
+      <button class="issue active" data-issue="all"><span>全部九期</span><b id="allCount">—</b></button>
+      <div id="issueButtons"></div>
+      <div class="rail-note">进度只保存在当前浏览器中，不需要登录。</div>
+    </aside>
+
+    <section class="main-stage">
+      <div class="session-heading">
+        <div><p id="sessionLabel">今日词卡</p><h1 id="sessionTitle">从一个词开始</h1></div>
+        <div class="session-progress"><span id="progressText">0 / 0</span><div class="progress-track"><i id="progressBar"></i></div></div>
+      </div>
+
+      <section id="learnView" class="view active" aria-live="polite">
+        <button class="word-card" id="wordCard" aria-label="翻开词卡查看释义">
+          <span class="issue-tag" id="cardIssue">第 1 期</span>
+          <span class="frequency" id="cardFrequency"></span>
+          <span class="word" id="cardWord">loading</span>
+          <span class="pronounce-hint">点击卡片查看释义</span>
+          <div class="card-back">
+            <span class="meaning" id="cardMeaning"></span>
+            <p id="cardDetail"></p>
+          </div>
+        </button>
+        <div class="card-tools">
+          <button class="sound-button" id="speakBtn">朗读单词</button>
+          <span>空格翻面 · ← → 切换</span>
+        </div>
+        <div class="grade-actions">
+          <button class="again" id="againBtn"><span>还不熟</span><small>稍后再出现</small></button>
+          <button class="known" id="knownBtn"><span>认识</span><small>计入已掌握</small></button>
+        </div>
+      </section>
+
+      <section id="quizView" class="view">
+        <div class="quiz-card">
+          <span id="quizIssue">第 1 期</span>
+          <h2 id="quizWord">word</h2>
+          <p>选择最贴切的中文释义</p>
+          <div id="quizOptions" class="quiz-options"></div>
+          <div id="quizFeedback" class="quiz-feedback"></div>
+        </div>
+      </section>
+
+      <section id="listView" class="view">
+        <label class="search-box"><span>搜索</span><input id="searchInput" type="search" placeholder="输入单词或中文释义"></label>
+        <div class="word-table" id="wordTable"></div>
+      </section>
+    </section>
+
+    <aside class="daily-panel">
+      <div class="today-head"><span>本次学习</span><strong id="todayDate"></strong></div>
+      <div class="mastery-ring" id="masteryRing"><div><strong id="masteryPercent">0%</strong><span>已掌握</span></div></div>
+      <dl class="stats">
+        <div><dt>已看</dt><dd id="seenStat">0</dd></div>
+        <div><dt>已掌握</dt><dd id="knownStat">0</dd></div>
+        <div><dt>待复习</dt><dd id="reviewStat">0</dd></div>
+      </dl>
+      <button class="review-button" id="reviewBtn">只练待复习词</button>
+      <p class="source-note">词汇与释义整理自文件夹内九期 Roy 大表哥四六级大纲高频词资料。</p>
+    </aside>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="vocabulary.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
