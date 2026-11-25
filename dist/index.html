@@ -14,6 +14,7 @@
     <nav class="mode-tabs" aria-label="学习模式">
       <button class="tab active" data-mode="learn">词卡</button>
       <button class="tab" data-mode="quiz">测验</button>
+      <button class="tab" data-mode="dictation">默写</button>
       <button class="tab" data-mode="list">词库</button>
     </nav>
     <button class="icon-button" id="resetBtn" title="重置本地进度" aria-label="重置本地进度">↺</button>
@@ -70,6 +71,27 @@
           <p>选择最贴切的中文释义</p>
           <div id="quizOptions" class="quiz-options"></div>
           <div id="quizFeedback" class="quiz-feedback"></div>
+        </div>
+      </section>
+
+      <section id="dictationView" class="view">
+        <div class="dictation-card">
+          <div class="dictation-topline">
+            <span id="dictationIssue">第 1 期</span>
+            <span id="dictationScore">本轮 0 / 0</span>
+          </div>
+          <p class="dictation-prompt">根据释义写出英文单词</p>
+          <h2 id="dictationMeaning">中文释义</h2>
+          <button class="dictation-audio" id="dictationSpeakBtn" type="button">播放发音</button>
+          <form id="dictationForm" autocomplete="off">
+            <label for="dictationInput">英文拼写</label>
+            <div class="dictation-input-row">
+              <input id="dictationInput" type="text" inputmode="latin" autocapitalize="none" spellcheck="false" placeholder="在这里输入单词">
+              <button id="dictationSubmit" type="submit">检查</button>
+            </div>
+          </form>
+          <div id="dictationFeedback" class="dictation-feedback" aria-live="polite"></div>
+          <button id="dictationNext" class="dictation-next" type="button" hidden>下一个单词</button>
         </div>
       </section>
 
