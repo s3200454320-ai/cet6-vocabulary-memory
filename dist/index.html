@@ -25,10 +25,15 @@
   </header>
 
   <main class="workspace">
-    <aside class="issue-rail" aria-label="期次选择">
-      <div class="rail-heading"><span>学习范围</span><strong id="rangeCount">载入中</strong></div>
-      <button class="issue active" data-issue="all"><span>全部词库</span><b id="allCount">—</b></button>
-      <div id="issueButtons"></div>
+    <aside class="issue-rail" aria-label="词汇分类">
+      <div class="rail-heading"><span>词汇分类</span><strong id="rangeCount">载入中</strong></div>
+      <div class="category-dimensions" id="categoryDimensions" aria-label="分类方式">
+        <button class="category-dimension active" data-dimension="alphabet">首字母</button>
+        <button class="category-dimension" data-dimension="pos">词性</button>
+        <button class="category-dimension" data-dimension="frequency">考频</button>
+        <button class="category-dimension" data-dimension="source">来源</button>
+      </div>
+      <div id="categoryButtons" class="category-buttons"></div>
       <div class="rail-note">进度只保存在当前浏览器中，不需要登录。</div>
     </aside>
 
@@ -101,13 +106,18 @@
             <span id="dictationIssue">第 1 期</span>
             <span id="dictationScore">本轮 0 / 0</span>
           </div>
+          <div class="dictation-modes" id="dictationModes" aria-label="默写方式">
+            <button class="active" data-dictation-mode="full" type="button">全拼默写</button>
+            <button data-dictation-mode="blank" type="button">字母挖空</button>
+          </div>
           <p class="dictation-prompt">根据释义写出英文单词</p>
           <h2 id="dictationMeaning">中文释义</h2>
           <div class="dictation-audio-pair"><button class="dictation-audio" data-dictation-accent="uk" type="button">播放英音</button><button class="dictation-audio" data-dictation-accent="us" type="button">播放美音</button></div>
           <form id="dictationForm" autocomplete="off">
-            <label for="dictationInput">英文拼写</label>
+            <label for="dictationInput">在横线上输入字母</label>
+            <div id="dictationSlots" class="dictation-slots" aria-hidden="true"></div>
             <div class="dictation-input-row">
-              <input id="dictationInput" type="text" inputmode="latin" autocapitalize="none" spellcheck="false" placeholder="在这里输入单词">
+              <input id="dictationInput" class="dictation-capture" type="text" inputmode="latin" autocapitalize="none" spellcheck="false" aria-label="输入英文单词">
               <button id="dictationSubmit" type="submit">检查</button>
             </div>
           </form>

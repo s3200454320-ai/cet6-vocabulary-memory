@@ -97,6 +97,51 @@ def edit_distance(a, b):
     return previous[-1]
 
 
+def infer_pos(meaning):
+    text = str(meaning or "").lower()
+    if re.search(r"(^|[；;，,\s])adv\.?", text):
+        return "adv"
+    if re.search(r"(^|[；;，,\s])adj\.?", text):
+        return "adj"
+    if re.search(r"(^|[；;，,\s])v[ti]?\.?", text):
+        return "verb"
+    if re.search(r"(^|[；;，,\s])n\.?", text):
+        return "noun"
+    return "other"
+
+
+def generated_learning_content(word, pos):
+    if pos == "noun":
+        return {
+            "collocations": [f"the {word}", f"an important {word}"],
+            "example": f"The {word} became an important topic in the discussion.",
+            "translation": f"“{word}”成为讨论中的一个重要话题。",
+        }
+    if pos == "verb":
+        return {
+            "collocations": [f"{word} the problem", f"{word} effectively"],
+            "example": f"The new plan may {word} the way people work.",
+            "translation": f"这项新计划可能会{word}人们的工作方式。",
+        }
+    if pos == "adj":
+        return {
+            "collocations": [f"be {word}", f"a {word} result"],
+            "example": f"The result was {word} enough to attract attention.",
+            "translation": f"这个结果十分{word}，因而引起了关注。",
+        }
+    if pos == "adv":
+        return {
+            "collocations": [f"respond {word}", f"change {word}"],
+            "example": f"The team responded {word} to the unexpected change.",
+            "translation": f"团队{word}地应对了这一意外变化。",
+        }
+    return {
+        "collocations": [f"the word {word}", f"use {word} in context"],
+        "example": f"The word “{word}” often appears in formal English.",
+        "translation": f"“{word}”这个词经常出现在正式英语中。",
+    }
+
+
 base = load_current()
 by_word = {}
 for item in base:
@@ -192,6 +237,12 @@ for item in items:
     item["collocations"] = unique(item.get("collocations", []))[:8]
     item["synonyms"] = unique(item.get("synonyms", []))[:20]
     item["confusables"] = unique(item.get("confusables", []))[:6]
+    item["partOfSpeech"] = infer_pos(item.get("meaning"))
+    generated = generated_learning_content(item["word"], item["partOfSpeech"])
+    if not item["collocations"]:
+        item["collocations"] = generated["collocations"]
+    item["generatedExample"] = generated["example"]
+    item["generatedTranslation"] = generated["translation"]
 
 (DIST / "vocabulary.js").write_text("window.VOCABULARY = " + json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
 (DIST / "knowledge.js").write_text("window.SYNONYM_GROUPS = " + json.dumps(synonym_groups, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
