@@ -18,6 +18,7 @@
       <button class="tab" data-mode="quiz">测验</button>
       <button class="tab" data-mode="dictation">默写</button>
       <button class="tab" data-mode="list">词库</button>
+      <button class="tab" data-mode="synonyms">同义词</button>
       <button class="tab" data-mode="pdf">PDF 原文</button>
     </nav>
     <button class="icon-button" id="resetBtn" title="重置本地进度" aria-label="重置本地进度">↺</button>
@@ -26,7 +27,7 @@
   <main class="workspace">
     <aside class="issue-rail" aria-label="期次选择">
       <div class="rail-heading"><span>学习范围</span><strong id="rangeCount">载入中</strong></div>
-      <button class="issue active" data-issue="all"><span>全部九期</span><b id="allCount">—</b></button>
+      <button class="issue active" data-issue="all"><span>全部词库</span><b id="allCount">—</b></button>
       <div id="issueButtons"></div>
       <div class="rail-note">进度只保存在当前浏览器中，不需要登录。</div>
     </aside>
@@ -45,6 +46,11 @@
           <span class="pronounce-hint">点击卡片查看释义</span>
           <div class="card-back">
             <span class="meaning" id="cardMeaning"></span>
+            <div id="cardTags" class="card-tags"></div>
+            <div class="learning-block collocation-block">
+              <span class="block-label">常见搭配</span>
+              <p id="cardCollocations"></p>
+            </div>
             <div class="learning-block notes-block">
               <span class="block-label">词根与记忆</span>
               <p id="cardNotes"></p>
@@ -54,6 +60,14 @@
               <p class="english-example" id="cardExample"></p>
               <p class="chinese-example" id="cardTranslation"></p>
               <small id="cardSource"></small>
+            </div>
+            <div class="learning-block synonym-block">
+              <span class="block-label">同义替换</span>
+              <p id="cardSynonyms"></p>
+            </div>
+            <div class="learning-block confuse-block">
+              <span class="block-label">形近易混</span>
+              <p id="cardConfusables"></p>
             </div>
           </div>
         </button>
@@ -107,6 +121,12 @@
         <div class="word-table" id="wordTable"></div>
       </section>
 
+      <section id="synonymsView" class="view">
+        <label class="search-box"><span>查同义词</span><input id="synonymSearch" type="search" placeholder="输入核心词或替换词"></label>
+        <div class="synonym-summary"><strong id="synonymCount">0</strong><span>组四六级常见同义替换</span></div>
+        <div class="synonym-grid" id="synonymGrid"></div>
+      </section>
+
       <section id="pdfView" class="view pdf-view">
         <div class="pdf-toolbar">
           <div><p>资料原文</p><h2 id="pdfTitle">第 1 期</h2></div>
@@ -132,11 +152,12 @@
         <div><dt>待复习</dt><dd id="reviewStat">0</dd></div>
       </dl>
       <button class="review-button" id="reviewBtn">只练待复习词</button>
-      <p class="source-note">词汇与释义整理自文件夹内九期 Roy 大表哥四六级大纲高频词资料。</p>
+      <p class="source-note">词库整合自九期高频词、四级/六级 500 词表与四六级同义替换资料。</p>
     </aside>
   </main>
   <div class="toast" id="toast" role="status"></div>
   <script src="vocabulary.js"></script>
+  <script src="knowledge.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
