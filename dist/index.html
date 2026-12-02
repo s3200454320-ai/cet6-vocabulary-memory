@@ -9,6 +9,7 @@
   <title>六级高频词汇记忆网站</title>
   <meta name="description" content="按九期学习四六级高频词，支持词卡、测验、错词与本地进度。">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="responsive.css">
 </head>
 <body>
   <header class="topbar">
@@ -52,6 +53,10 @@
           <span class="pronounce-hint">点击卡片查看释义</span>
           <div class="card-back">
             <span class="meaning" id="cardMeaning"></span>
+            <div class="learning-block grammar-block">
+              <span class="block-label">词性与释义</span>
+              <div id="cardSenses" class="sense-grid"></div>
+            </div>
             <div id="cardTags" class="card-tags"></div>
             <div class="learning-block collocation-block">
               <span class="block-label">常见搭配</span>
@@ -95,7 +100,7 @@
         <div class="quiz-card">
           <span id="quizIssue">第 1 期</span>
           <h2 id="quizWord">word</h2>
-          <p>选择最贴切的中文释义</p>
+          <p>根据词性与语境，选择最贴切的中文释义</p>
           <div id="quizOptions" class="quiz-options"></div>
           <div id="quizFeedback" class="quiz-feedback"></div>
         </div>

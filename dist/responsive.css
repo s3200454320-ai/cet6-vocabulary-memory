@@ -1,0 +1,76 @@
+.sense-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.sense-grid div {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  background: #f4f7fb;
+  border: 1px solid #dde6f1;
+  border-radius: 7px;
+}
+
+.sense-grid b { color: var(--blue); font-size: .82rem; }
+.sense-grid span { color: #42536a; text-align: left; }
+.quiz-options button { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 14px; }
+.quiz-pos { display: inline-flex; align-items: center; min-height: 28px; width: max-content; padding: 3px 9px; border-radius: 999px; background: #eaf0f8; color: var(--blue); font-size: .78rem; font-weight: 800; }
+.word-row { grid-template-columns: 140px 150px minmax(240px, 1fr) 90px; align-items: start; }
+.word-head { position: sticky; top: 0; z-index: 1; background: #eaf0f8; color: var(--blue); font-size: .78rem; }
+.pos-column { display: flex; flex-wrap: wrap; gap: 5px; }
+.pos-column span { padding: 3px 7px; background: #edf3fa; border-radius: 999px; color: var(--blue); font-size: .74rem; font-weight: 700; }
+
+@media (max-width: 760px) {
+  html { scroll-padding-top: 116px; }
+  body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .topbar { position: sticky; top: 0; display: flex; min-height: 58px; padding: calc(7px + env(safe-area-inset-top)) 12px 7px; flex-wrap: nowrap; }
+  .brand { font-size: .82rem; }
+  .brand-mark { width: 32px; height: 36px; }
+  .brand small { display: none; }
+  .mode-tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; order: initial; width: 100%; margin: 0; padding: 7px 8px calc(7px + env(safe-area-inset-bottom)); gap: 3px; border: 1px solid var(--line); border-width: 1px 0 0; border-radius: 0; background: rgba(255,255,255,.98); box-shadow: 0 -8px 24px rgba(23,63,116,.12); overflow-x: auto; }
+  .mode-tabs .tab { min-width: 64px; min-height: 44px; padding: 7px 9px; font-size: .78rem; scroll-snap-align: center; }
+  .icon-button { width: 40px; height: 40px; }
+  .issue-rail { top: calc(58px + env(safe-area-inset-top)); display: block; padding: 8px 10px; background: rgba(234,240,248,.98); }
+  .category-dimensions { width: 100%; overflow-x: auto; margin-bottom: 7px; }
+  .category-dimension { flex: 1; min-width: 64px; min-height: 36px; }
+  .category-buttons { width: 100%; overflow-x: auto; padding-bottom: 2px; }
+  .issue { min-height: 38px; padding: 7px 10px; }
+  .main-stage { padding: 16px 10px; }
+  .session-heading { margin-bottom: 12px; }
+  .session-heading h1 { font-size: 1.25rem; }
+  .word-card { min-height: 300px; padding: 26px 16px 20px; }
+  .word-card.flipped { padding: 26px 16px 20px; }
+  .word-card.flipped .word { font-size: 2.15rem; }
+  .sense-grid { grid-template-columns: 1fr; }
+  .sense-grid div { grid-template-columns: 76px 1fr; }
+  .pronunciation-panel { width: 100%; overflow: hidden; }
+  .accent-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .accent-actions button { min-width: 0; width: 100%; }
+  .card-tools { gap: 8px; }
+  .card-tools > * { min-width: 0; }
+  .quiz-card, .dictation-card { padding: 20px 14px; }
+  .quiz-options { margin-top: 18px; }
+  .quiz-options button { grid-template-columns: 1fr; gap: 7px; min-height: 64px; }
+  .word-table { overflow: visible; border: 0; background: transparent; }
+  .word-row, .word-head { grid-template-columns: minmax(88px, 30%) 1fr; }
+  .word-row { margin-bottom: 8px; padding: 12px; background: white; border: 1px solid var(--line); border-radius: 9px; }
+  .word-head { display: none; }
+  .word-row .pos-column { grid-column: 2; }
+  .word-row > span { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid #e8eef5; }
+  .word-row em { display: block; grid-column: 1 / -1; }
+  .daily-panel { padding-bottom: 20px; }
+  .grade-actions { bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(82px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 380px) {
+  .brand { max-width: 150px; }
+  .mode-tabs .tab { min-width: 58px; padding-inline: 6px; }
+  .main-stage { padding-inline: 8px; }
+  .word-card.flipped .word { font-size: 1.9rem; }
+}

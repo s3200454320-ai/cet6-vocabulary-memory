@@ -5,6 +5,7 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 from pypdf import PdfReader
+from nltk.corpus import wordnet as wn
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -97,17 +98,41 @@ def edit_distance(a, b):
     return previous[-1]
 
 
-def infer_pos(meaning):
+FUNCTION_WORDS = {
+    "prep": {"about", "above", "across", "after", "against", "along", "among", "around", "at", "before", "behind", "below", "beneath", "beside", "between", "beyond", "by", "despite", "during", "except", "for", "from", "in", "inside", "into", "like", "near", "of", "off", "on", "onto", "out", "outside", "over", "past", "since", "through", "throughout", "to", "toward", "under", "underneath", "until", "up", "upon", "with", "within", "without"},
+    "conj": {"and", "as", "because", "but", "if", "nor", "once", "or", "since", "so", "than", "that", "though", "unless", "until", "when", "whenever", "where", "whereas", "whether", "while", "yet"},
+    "pron": {"all", "another", "any", "anybody", "anyone", "anything", "both", "each", "either", "everybody", "everyone", "everything", "few", "he", "her", "hers", "herself", "him", "himself", "i", "it", "itself", "many", "me", "mine", "most", "much", "myself", "neither", "nobody", "none", "nothing", "one", "other", "ours", "ourselves", "she", "some", "somebody", "someone", "something", "that", "their", "theirs", "them", "themselves", "these", "they", "this", "those", "us", "we", "what", "whatever", "which", "who", "whoever", "whom", "whose", "you", "yours", "yourself", "yourselves"},
+    "det": {"a", "an", "the", "my", "your", "his", "her", "its", "our", "their", "this", "that", "these", "those", "some", "any", "each", "every", "either", "neither", "much", "many", "few", "little", "several", "enough", "all", "both", "half", "what", "which", "whose"},
+    "modal": {"can", "could", "may", "might", "must", "shall", "should", "will", "would", "ought"},
+    "interj": {"ah", "oh", "hey", "hello", "hi", "wow", "well", "yes", "no"},
+}
+
+
+def infer_pos(word, meaning):
     text = str(meaning or "").lower()
+    found = []
     if re.search(r"(^|[；;，,\s])adv\.?", text):
-        return "adv"
+        found.append("adv")
     if re.search(r"(^|[；;，,\s])adj\.?", text):
-        return "adj"
+        found.append("adj")
     if re.search(r"(^|[；;，,\s])v[ti]?\.?", text):
-        return "verb"
+        found.append("verb")
     if re.search(r"(^|[；;，,\s])n\.?", text):
-        return "noun"
-    return "other"
+        found.append("noun")
+    for pos, entries in FUNCTION_WORDS.items():
+        if word in entries:
+            found.append(pos)
+    if " " in word or "-" in word:
+        found.append("phrase")
+    wn_map = {"n": "noun", "v": "verb", "a": "adj", "s": "adj", "r": "adv"}
+    try:
+        for synset in wn.synsets(word.replace(" ", "_")):
+            mapped = wn_map.get(synset.pos())
+            if mapped:
+                found.append(mapped)
+    except LookupError:
+        pass
+    return unique(found) or ["other"]
 
 
 def generated_learning_content(word, pos):
@@ -237,7 +262,8 @@ for item in items:
     item["collocations"] = unique(item.get("collocations", []))[:8]
     item["synonyms"] = unique(item.get("synonyms", []))[:20]
     item["confusables"] = unique(item.get("confusables", []))[:6]
-    item["partOfSpeech"] = infer_pos(item.get("meaning"))
+    item["partsOfSpeech"] = infer_pos(item["word"], item.get("meaning"))
+    item["partOfSpeech"] = item["partsOfSpeech"][0]
     generated = generated_learning_content(item["word"], item["partOfSpeech"])
     if not item["collocations"]:
         item["collocations"] = generated["collocations"]
