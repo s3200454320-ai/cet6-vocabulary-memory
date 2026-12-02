@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#173f74">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>六级高频词汇记忆网站</title>
+  <meta name="description" content="按九期学习四六级高频词，支持词卡、测验、错词与本地进度。">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="六级高频词汇记忆网站首页"><span class="brand-mark">6</span><span>六级高频词汇记忆网站<small>CET-6 高频词</small></span></a>
+    <nav class="mode-tabs" aria-label="学习模式">
+      <button class="tab active" data-mode="learn">词卡</button>
+      <button class="tab" data-mode="quiz">测验</button>
+      <button class="tab" data-mode="dictation">默写</button>
+      <button class="tab" data-mode="list">词库</button>
+      <button class="tab" data-mode="synonyms">同义词</button>
+      <button class="tab" data-mode="pdf">PDF 原文</button>
+    </nav>
+    <button class="icon-button" id="resetBtn" title="重置本地进度" aria-label="重置本地进度">↺</button>
+  </header>
+
+  <main class="workspace">
+    <aside class="issue-rail" aria-label="词汇分类">
+      <div class="rail-heading"><span>词汇分类</span><strong id="rangeCount">载入中</strong></div>
+      <div class="category-dimensions" id="categoryDimensions" aria-label="分类方式">
+        <button class="category-dimension active" data-dimension="alphabet">首字母</button>
+        <button class="category-dimension" data-dimension="pos">词性</button>
+        <button class="category-dimension" data-dimension="frequency">考频</button>
+        <button class="category-dimension" data-dimension="source">来源</button>
+      </div>
+      <div id="categoryButtons" class="category-buttons"></div>
+      <div class="rail-note">进度只保存在当前浏览器中，不需要登录。</div>
+    </aside>
+
+    <section class="main-stage">
+      <div class="session-heading">
+        <div><p id="sessionLabel">今日词卡</p><h1 id="sessionTitle">从一个词开始</h1></div>
+        <div class="session-progress"><span id="progressText">0 / 0</span><div class="progress-track"><i id="progressBar"></i></div></div>
+      </div>
+
+      <section id="learnView" class="view active" aria-live="polite">
+        <button class="word-card" id="wordCard" aria-label="翻开词卡查看释义">
+          <span class="issue-tag" id="cardIssue">第 1 期</span>
+          <span class="frequency" id="cardFrequency"></span>
+          <span class="word" id="cardWord">loading</span>
+          <span class="pronounce-hint">点击卡片查看释义</span>
+          <div class="card-back">
+            <span class="meaning" id="cardMeaning"></span>
+            <div id="cardTags" class="card-tags"></div>
+            <div class="learning-block collocation-block">
+              <span class="block-label">常见搭配</span>
+              <p id="cardCollocations"></p>
+            </div>
+            <div class="learning-block notes-block">
+              <span class="block-label">词根与记忆</span>
+              <p id="cardNotes"></p>
+            </div>
+            <div class="learning-block example-block">
+              <span class="block-label">例句</span>
+              <p class="english-example" id="cardExample"></p>
+              <p class="chinese-example" id="cardTranslation"></p>
+              <small id="cardSource"></small>
+            </div>
+            <div class="learning-block synonym-block">
+              <span class="block-label">同义替换</span>
+              <p id="cardSynonyms"></p>
+            </div>
+            <div class="learning-block confuse-block">
+              <span class="block-label">形近易混</span>
+              <p id="cardConfusables"></p>
+            </div>
+          </div>
+        </button>
+        <div class="pronunciation-panel" aria-live="polite">
+          <div class="ipa-pair"><span>英 <b id="ipaUk">加载中</b></span><span>美 <b id="ipaUs">加载中</b></span></div>
+          <div class="accent-actions"><button type="button" data-accent="uk">播放英音</button><button type="button" data-accent="us">播放美音</button></div>
+        </div>
+        <div class="card-tools">
+          <button class="sound-button" id="openPdfBtn">查看本期 PDF 原文</button>
+          <span>空格翻面 · 左右方向键切换</span>
+        </div>
+        <div class="grade-actions">
+          <button class="again" id="againBtn"><span>还不熟</span><small>稍后再出现</small></button>
+          <button class="known" id="knownBtn"><span>认识</span><small>计入已掌握</small></button>
+        </div>
+      </section>
+
+      <section id="quizView" class="view">
+        <div class="quiz-card">
+          <span id="quizIssue">第 1 期</span>
+          <h2 id="quizWord">word</h2>
+          <p>选择最贴切的中文释义</p>
+          <div id="quizOptions" class="quiz-options"></div>
+          <div id="quizFeedback" class="quiz-feedback"></div>
+        </div>
+      </section>
+
+      <section id="dictationView" class="view">
+        <div class="dictation-card">
+          <div class="dictation-topline">
+            <span id="dictationIssue">第 1 期</span>
+            <span id="dictationScore">本轮 0 / 0</span>
+          </div>
+          <div class="dictation-modes" id="dictationModes" aria-label="默写方式">
+            <button class="active" data-dictation-mode="full" type="button">全拼默写</button>
+            <button data-dictation-mode="blank" type="button">字母挖空</button>
+          </div>
+          <p class="dictation-prompt">根据释义写出英文单词</p>
+          <h2 id="dictationMeaning">中文释义</h2>
+          <div class="dictation-audio-pair"><button class="dictation-audio" data-dictation-accent="uk" type="button">播放英音</button><button class="dictation-audio" data-dictation-accent="us" type="button">播放美音</button></div>
+          <form id="dictationForm" autocomplete="off">
+            <label for="dictationInput">在横线上输入字母</label>
+            <div id="dictationSlots" class="dictation-slots" aria-hidden="true"></div>
+            <div class="dictation-input-row">
+              <input id="dictationInput" class="dictation-capture" type="text" inputmode="latin" autocapitalize="none" spellcheck="false" aria-label="输入英文单词">
+              <button id="dictationSubmit" type="submit">检查</button>
+            </div>
+          </form>
+          <div id="dictationFeedback" class="dictation-feedback" aria-live="polite"></div>
+          <button id="dictationNext" class="dictation-next" type="button" hidden>下一个单词</button>
+        </div>
+      </section>
+
+      <section id="listView" class="view">
+        <label class="search-box"><span>搜索</span><input id="searchInput" type="search" placeholder="输入单词或中文释义"></label>
+        <div class="word-table" id="wordTable"></div>
+      </section>
+
+      <section id="synonymsView" class="view">
+        <label class="search-box"><span>查同义词</span><input id="synonymSearch" type="search" placeholder="输入核心词或替换词"></label>
+        <div class="synonym-summary"><strong id="synonymCount">0</strong><span>组四六级常见同义替换</span></div>
+        <div class="synonym-grid" id="synonymGrid"></div>
+      </section>
+
+      <section id="pdfView" class="view pdf-view">
+        <div class="pdf-toolbar">
+          <div><p>资料原文</p><h2 id="pdfTitle">第 1 期</h2></div>
+          <label>选择期次<select id="pdfIssueSelect"></select></label>
+          <a id="pdfOpenLink" href="#" target="_blank" rel="noopener">在新窗口打开</a>
+        </div>
+        <object id="pdfObject" type="application/pdf" class="pdf-frame">
+          <p>当前浏览器不能内嵌 PDF，请使用“在新窗口打开”。</p>
+        </object>
+        <div id="pdfUnavailable" class="pdf-unavailable" hidden>
+          <strong>在线版未附带 PDF 文件</strong>
+          <p>请下载并打开离线 HTML；它会直接读取“六级英语单词”文件夹中的九份原始 PDF。</p>
+        </div>
+      </section>
+    </section>
+
+    <aside class="daily-panel">
+      <div class="today-head"><span>本次学习</span><strong id="todayDate"></strong></div>
+      <div class="mastery-ring" id="masteryRing"><div><strong id="masteryPercent">0%</strong><span>已掌握</span></div></div>
+      <dl class="stats">
+        <div><dt>已看</dt><dd id="seenStat">0</dd></div>
+        <div><dt>已掌握</dt><dd id="knownStat">0</dd></div>
+        <div><dt>待复习</dt><dd id="reviewStat">0</dd></div>
+      </dl>
+      <button class="review-button" id="reviewBtn">只练待复习词</button>
+      <p class="source-note">词库整合自九期高频词、四级/六级 500 词表与四六级同义替换资料。</p>
+    </aside>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="vocabulary.js"></script>
+  <script src="knowledge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
