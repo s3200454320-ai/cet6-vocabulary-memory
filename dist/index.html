@@ -19,6 +19,7 @@
       <button class="tab" data-mode="dictation">默写</button>
       <button class="tab" data-mode="list">词库</button>
       <button class="tab" data-mode="synonyms">同义词</button>
+      <button class="tab" data-mode="predictions">预测专题</button>
       <button class="tab" data-mode="pdf">PDF 原文</button>
     </nav>
     <button class="icon-button" id="resetBtn" title="重置本地进度" aria-label="重置本地进度">↺</button>
@@ -137,6 +138,16 @@
         <div class="synonym-grid" id="synonymGrid"></div>
       </section>
 
+      <section id="predictionsView" class="view prediction-view">
+        <div class="prediction-intro">
+          <div><p>考前主题词包</p><h2>按使用场景记表达</h2></div>
+          <span><strong id="predictionCount">0</strong> 个预测词与短语</span>
+        </div>
+        <div id="predictionTopics" class="prediction-topics" aria-label="预测专题分类"></div>
+        <label class="search-box prediction-search"><span>查专题</span><input id="predictionSearch" type="search" placeholder="输入英文、中文或主题"></label>
+        <div id="predictionGrid" class="prediction-grid"></div>
+      </section>
+
       <section id="pdfView" class="view pdf-view">
         <div class="pdf-toolbar">
           <div><p>资料原文</p><h2 id="pdfTitle">第 1 期</h2></div>
@@ -168,6 +179,7 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="vocabulary.js"></script>
   <script src="knowledge.js"></script>
+  <script src="predictions.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
